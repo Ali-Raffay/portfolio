@@ -84,7 +84,7 @@ export const HeroSection = () => {
                 backgroundClip: 'text',
               }}
             >
-              Hi, I'm Ali Raffay
+              Hi, I'm Reckson
             </motion.h1>
 
             {/* Typewriter Line */}

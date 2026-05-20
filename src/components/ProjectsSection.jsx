@@ -143,8 +143,8 @@ export const ProjectsSection = () => {
                 transition={{ duration: 0.8 }}
               />
               <p className="text-gray-400 mt-4 text-lg max-w-2xl ml-10">
-                Projects coming soon — check back for case studies on automation
-                systems, funnels, and workflow builds.
+                A showcase of high-performance automation systems, 
+                conversion-focused funnels, and advanced workflow architectures.
               </p>
             </motion.div>
           </div>

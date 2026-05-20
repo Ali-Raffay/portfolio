@@ -4,29 +4,19 @@ export const ThreeScene = () => {
   const containerRef = useRef(null)
 
   useEffect(() => {
-    // Load the Spline viewer script
-    const script = document.createElement('script')
-    script.type = 'module'
-    script.src = 'https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js'
-    document.head.appendChild(script)
-
-    script.onload = () => {
-      if (containerRef.current && !containerRef.current.querySelector('spline-viewer')) {
-        const viewer = document.createElement('spline-viewer')
-        viewer.setAttribute('url', 'https://prod.spline.design/YLUO2m8F98Pj2vMp/scene.splinecode')
-        viewer.style.width = '100%'
-        viewer.style.height = '100%'
-        viewer.style.display = 'flex'
-        viewer.style.alignItems = 'center'
-        viewer.style.justifyContent = 'center'
-        containerRef.current.appendChild(viewer)
-      }
-    }
-
-    return () => {
-      if (document.head.contains(script)) {
-        document.head.removeChild(script)
-      }
+    // The script is already preloading via index.html for speed.
+    // Create the element programmatically to avoid React Web Component hydration issues
+    if (containerRef.current && !containerRef.current.querySelector('spline-viewer')) {
+      const viewer = document.createElement('spline-viewer')
+      viewer.setAttribute('url', 'https://prod.spline.design/YLUO2m8F98Pj2vMp/scene.splinecode')
+      viewer.setAttribute('events-target', 'none')
+      viewer.setAttribute('loading-anim-type', 'spinner')
+      
+      viewer.style.width = '100%'
+      viewer.style.height = '100%'
+      viewer.style.pointerEvents = 'none'
+      
+      containerRef.current.appendChild(viewer)
     }
   }, [])
 
@@ -47,3 +37,4 @@ export const ThreeScene = () => {
     </div>
   )
 }
+

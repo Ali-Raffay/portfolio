@@ -55,7 +55,7 @@ export const ContactSection = () => {
       label: 'Location',
       value: personalInfo.location,
       href: null,
-      color: '#5F6769',
+      color: '#F0A202',
     },
     {
       icon: (

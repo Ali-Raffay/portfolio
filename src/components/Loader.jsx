@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 export const Loader = ({ onComplete }) => {
-  const name = "Ali Raffay"
+  const name = "Reckson"
   
   useEffect(() => {
     const timer = setTimeout(() => {

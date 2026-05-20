@@ -89,6 +89,7 @@ export const ProjectModal = ({ project, onClose }) => {
         initial="hidden"
         animate="visible"
         exit="exit"
+        data-lenis-prevent="true"
       >
         {/* Color Header Band */}
         <div

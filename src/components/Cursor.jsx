@@ -63,31 +63,27 @@ export const Cursor = () => {
     <>
       {/* Dot - follows mouse exactly */}
       <motion.div
-        className="fixed w-2 h-2 rounded-full bg-primary pointer-events-none z-[9999]"
-        style={{
-          left: mouseX,
-          top: mouseY,
-          translateX: '-50%',
-          translateY: '-50%',
-        }}
-      />
+        className="fixed top-0 left-0 pointer-events-none z-[9999]"
+        style={{ x: mouseX, y: mouseY }}
+      >
+        <div className="absolute -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-primary" />
+      </motion.div>
 
       {/* Ring - smooth lag follow */}
       <motion.div
-        className="fixed rounded-full border-2 border-primary pointer-events-none z-[9998]"
-        animate={{
-          width: ringSize,
-          height: ringSize,
-          backgroundColor: ringColor,
-        }}
-        style={{
-          left: ringX,
-          top: ringY,
-          translateX: '-50%',
-          translateY: '-50%',
-        }}
-        transition={{ duration: 0.2 }}
-      />
+        className="fixed top-0 left-0 pointer-events-none z-[9998]"
+        style={{ x: ringX, y: ringY }}
+      >
+        <motion.div
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary"
+          animate={{
+            width: ringSize,
+            height: ringSize,
+            backgroundColor: ringColor,
+          }}
+          transition={{ duration: 0.2 }}
+        />
+      </motion.div>
     </>
   )
 }
