@@ -1,15 +1,39 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import emailjs from '@emailjs/browser'
 import { Check, Send } from 'lucide-react'
 import { personalInfo } from '../data/portfolioData'
 
-// EmailJS keys come from .env (see .env.example). Without them the form opens the
-// visitor's mail app with the message filled in, so it never silently fails.
+// Keys come from .env (see .env.example). Each channel switches on when its keys
+// are set. With none set, the form opens the visitor's mail app instead, so it
+// never fails silently.
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
+const AUTOREPLY_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID
 const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+const SHEET_WEBHOOK_URL = import.meta.env.VITE_SHEET_WEBHOOK_URL
 const emailjsReady = Boolean(SERVICE_ID && TEMPLATE_ID && PUBLIC_KEY)
+const sheetReady = Boolean(SHEET_WEBHOOK_URL)
+
+const sendEmails = async (params) => {
+  await emailjs.send(SERVICE_ID, TEMPLATE_ID, params, { publicKey: PUBLIC_KEY })
+  // The auto-reply is a courtesy: if it fails, the lead still reached you.
+  if (AUTOREPLY_TEMPLATE_ID) {
+    emailjs
+      .send(SERVICE_ID, AUTOREPLY_TEMPLATE_ID, params, { publicKey: PUBLIC_KEY })
+      .catch((err) => console.error('EmailJS auto-reply failed', err))
+  }
+}
+
+// Apps Script web apps don't answer CORS preflights, so this posts as plain text
+// with no-cors. The response is opaque; a network error is the only failure we see.
+const saveToSheet = (params) =>
+  fetch(SHEET_WEBHOOK_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(params),
+  })
 
 const input =
   'w-full rounded-[10px] border bg-ink-900 px-4 text-[15px] text-fg placeholder:text-fg-3 transition-colors duration-150 focus:border-accent/60 focus:outline-none'
@@ -29,7 +53,6 @@ const Field = ({ id, label, error, children }) => (
 )
 
 export const ContactForm = () => {
-  const formRef = useRef(null)
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const {
     register,
@@ -39,18 +62,42 @@ export const ContactForm = () => {
   } = useForm()
 
   const onSubmit = async (data) => {
-    if (!emailjsReady) {
-      const body = `${data.message}\n\n${data.user_name} · ${data.user_email}`
+    // Bots fill the hidden field; people never see it.
+    if (data.website) return
+
+    if (!emailjsReady && !sheetReady) {
+      const body = `${data.message}
+
+${data.user_name} · ${data.user_email}`
       window.location.href = `mailto:${personalInfo.email}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(body)}`
       return
     }
+
+    const params = {
+      user_name: data.user_name.trim(),
+      user_email: data.user_email.trim(),
+      reply_to: data.user_email.trim(),
+      subject: data.subject.trim(),
+      message: data.message.trim(),
+      to_email: personalInfo.email,
+      page: window.location.href,
+      submitted_at: new Date().toISOString(),
+    }
+
     setStatus('sending')
-    try {
-      await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, { publicKey: PUBLIC_KEY })
+    const jobs = []
+    if (emailjsReady) jobs.push(sendEmails(params))
+    if (sheetReady) jobs.push(saveToSheet(params))
+    const results = await Promise.allSettled(jobs)
+    results
+      .filter((r) => r.status === 'rejected')
+      .forEach((r) => console.error('Contact form delivery failed', r.reason))
+
+    // One channel getting through is enough: the lead is not lost.
+    if (results.some((r) => r.status === 'fulfilled')) {
       setStatus('sent')
       reset()
-    } catch (err) {
-      console.error('EmailJS send failed', err)
+    } else {
       setStatus('error')
     }
   }
@@ -78,7 +125,7 @@ export const ContactForm = () => {
   const aria = (name) => ({ 'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? `${name}-error` : undefined })
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       {status === 'error' && (
         <p role="alert" className="rounded-[10px] border border-[#e5484d]/30 bg-[#e5484d]/10 px-4 py-3 text-sm text-fg">
           The message didn’t go through. Try again, or email {personalInfo.email} directly.
@@ -133,6 +180,11 @@ export const ContactForm = () => {
           })}
         />
       </Field>
+
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input id="website" tabIndex={-1} autoComplete="off" {...register('website')} />
+      </div>
 
       <button type="submit" disabled={status === 'sending'} className="btn-primary w-full disabled:opacity-60">
         {status === 'sending' ? 'Sending…' : 'Send message'}
