@@ -1,0 +1,9 @@
+# Keep the upload to what the site build needs.
+.env
+.env.*
+!.env.example
+pdf/
+_old-design/
+dist/
+node_modules/
+design-options/

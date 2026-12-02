@@ -1,17 +1,36 @@
-import React, { useState, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import emailjs from '@emailjs/browser'
+import { Check, Send } from 'lucide-react'
+import { personalInfo } from '../data/portfolioData'
 
-const SERVICE_ID = 'YOUR_EMAILJS_SERVICE_ID'   // Replace with your EmailJS service ID
-const TEMPLATE_ID = 'YOUR_EMAILJS_TEMPLATE_ID' // Replace with your EmailJS template ID
-const PUBLIC_KEY = 'YOUR_EMAILJS_PUBLIC_KEY'    // Replace with your EmailJS public key
+// EmailJS keys come from .env (see .env.example). Without them the form opens the
+// visitor's mail app with the message filled in, so it never silently fails.
+const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID
+const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
+const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+const emailjsReady = Boolean(SERVICE_ID && TEMPLATE_ID && PUBLIC_KEY)
+
+const input =
+  'w-full rounded-[10px] border bg-ink-900 px-4 text-[15px] text-fg placeholder:text-fg-3 transition-colors duration-150 focus:border-accent/60 focus:outline-none'
+
+const Field = ({ id, label, error, children }) => (
+  <div>
+    <label htmlFor={id} className="mb-2 block text-sm text-fg-2">
+      {label}
+    </label>
+    {children}
+    {error && (
+      <p id={`${id}-error`} className="mt-2 text-[13px] text-[#e5484d]">
+        {error.message}
+      </p>
+    )}
+  </div>
+)
 
 export const ContactForm = () => {
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitStatus, setSubmitStatus] = useState(null) // 'success' | 'error' | null
   const formRef = useRef(null)
-
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const {
     register,
     handleSubmit,
@@ -19,225 +38,106 @@ export const ContactForm = () => {
     formState: { errors },
   } = useForm()
 
-  const onSubmit = async () => {
-    setIsSubmitting(true)
-    setSubmitStatus(null)
-
+  const onSubmit = async (data) => {
+    if (!emailjsReady) {
+      const body = `${data.message}\n\n${data.user_name} · ${data.user_email}`
+      window.location.href = `mailto:${personalInfo.email}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(body)}`
+      return
+    }
+    setStatus('sending')
     try {
-      await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY)
-      setSubmitStatus('success')
+      await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, { publicKey: PUBLIC_KEY })
+      setStatus('sent')
       reset()
-    } catch (error) {
-      console.error('Email failed:', error)
-      setSubmitStatus('error')
-    } finally {
-      setIsSubmitting(false)
+    } catch (err) {
+      console.error('EmailJS send failed', err)
+      setStatus('error')
     }
   }
 
-  const resetForm = () => {
-    setSubmitStatus(null)
-    reset()
-  }
-
-  const inputBase =
-    'w-full px-4 py-3 rounded-lg bg-white/5 border text-gray-200 placeholder-gray-500 font-body text-sm focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)] transition-all duration-300'
-
-  const labelClass = 'block text-sm font-medium text-gray-400 mb-2'
-
-  // Success State
-  if (submitStatus === 'success') {
+  if (status === 'sent') {
     return (
-      <motion.div
-        className="flex flex-col items-center justify-center py-12 text-center"
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4 }}
-      >
-        {/* Animated Checkmark */}
-        <motion.div
-          className="w-20 h-20 rounded-full border-4 border-green-400 flex items-center justify-center mb-6"
-          initial={{ scale: 0, rotate: -180 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ duration: 0.5, type: 'spring', stiffness: 200 }}
-        >
-          <motion.svg
-            width="36"
-            height="36"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#4ade80"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ delay: 0.3, duration: 0.4 }}
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </motion.svg>
-        </motion.div>
-
-        <h3 className="text-2xl font-display font-700 text-gray-100 mb-2">
-          Message sent!
-        </h3>
-        <p className="text-gray-400 text-sm mb-6">
-          I'll get back to you within 24 hours.
-        </p>
-        <motion.button
-          onClick={resetForm}
-          className="text-primary text-sm font-medium hover:underline cursor-none"
-          whileHover={{ scale: 1.05 }}
-          data-cursor="hover"
+      <div className="flex flex-col items-start py-8" role="status">
+        <span className="flex size-10 items-center justify-center rounded-[10px] bg-accent text-ink-950">
+          <Check size={18} strokeWidth={1.5} />
+        </span>
+        <h3 className="mt-6 text-xl font-medium">Message sent</h3>
+        <p className="mt-2 text-[15px] text-fg-2">I’ll get back to you within 24 hours.</p>
+        <button
+          type="button"
+          onClick={() => setStatus('idle')}
+          className="mt-6 text-sm text-fg-2 underline-offset-4 hover:text-fg hover:underline"
         >
           Send another message
-        </motion.button>
-      </motion.div>
+        </button>
+      </div>
     )
   }
 
+  const border = (name) => (errors[name] ? 'border-[#e5484d]/60' : 'border-line')
+  const aria = (name) => ({ 'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? `${name}-error` : undefined })
+
   return (
-    <motion.form
-      ref={formRef}
-      onSubmit={handleSubmit(onSubmit)}
-      className="space-y-5"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.6, delay: 0.3 }}
-      noValidate
-    >
-      {/* Error Banner */}
-      <AnimatePresence>
-        {submitStatus === 'error' && (
-          <motion.div
-            className="flex items-center gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="15" y1="9" x2="9" y2="15" />
-              <line x1="9" y1="9" x2="15" y2="15" />
-            </svg>
-            Something went wrong. Please try again or email me directly.
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <form ref={formRef} onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+      {status === 'error' && (
+        <p role="alert" className="rounded-[10px] border border-[#e5484d]/30 bg-[#e5484d]/10 px-4 py-3 text-sm text-fg">
+          The message didn’t go through. Try again, or email {personalInfo.email} directly.
+        </p>
+      )}
 
-      {/* Name */}
-      <div>
-        <label htmlFor="user_name" className={labelClass}>Name</label>
-        <input
-          id="user_name"
-          type="text"
-          placeholder="Your name"
-          className={`${inputBase} ${errors.name ? 'border-red-500' : 'border-white/10'}`}
-          {...register('user_name', {
-            required: 'Name is required',
-            minLength: { value: 2, message: 'Name must be at least 2 characters' },
-          })}
-        />
-        {errors.user_name && (
-          <p className="text-red-400 text-xs mt-1 font-mono">{errors.user_name.message}</p>
-        )}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="user_name" label="Name" error={errors.user_name}>
+          <input
+            id="user_name"
+            autoComplete="name"
+            className={`${input} h-11 ${border('user_name')}`}
+            {...aria('user_name')}
+            {...register('user_name', { required: 'Add your name', minLength: { value: 2, message: 'Add your full name' } })}
+          />
+        </Field>
+        <Field id="user_email" label="Email" error={errors.user_email}>
+          <input
+            id="user_email"
+            type="email"
+            autoComplete="email"
+            className={`${input} h-11 ${border('user_email')}`}
+            {...aria('user_email')}
+            {...register('user_email', {
+              required: 'Add your email',
+              pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, message: 'That email doesn’t look right' },
+            })}
+          />
+        </Field>
       </div>
 
-      {/* Email */}
-      <div>
-        <label htmlFor="user_email" className={labelClass}>Email</label>
-        <input
-          id="user_email"
-          type="email"
-          placeholder="your@email.com"
-          className={`${inputBase} ${errors.user_email ? 'border-red-500' : 'border-white/10'}`}
-          {...register('user_email', {
-            required: 'Email is required',
-            pattern: {
-              value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-              message: 'Invalid email address',
-            },
-          })}
-        />
-        {errors.user_email && (
-          <p className="text-red-400 text-xs mt-1 font-mono">{errors.user_email.message}</p>
-        )}
-      </div>
-
-      {/* Subject */}
-      <div>
-        <label htmlFor="subject" className={labelClass}>Subject</label>
+      <Field id="subject" label="What do you need" error={errors.subject}>
         <input
           id="subject"
-          type="text"
-          placeholder="Project inquiry / Freelance work / etc."
-          className={`${inputBase} ${errors.subject ? 'border-red-500' : 'border-white/10'}`}
-          {...register('subject', {
-            required: 'Subject is required',
-            minLength: { value: 5, message: 'Subject must be at least 5 characters' },
-          })}
+          placeholder="Funnel build, workflow audit, CRM setup"
+          className={`${input} h-11 ${border('subject')}`}
+          {...aria('subject')}
+          {...register('subject', { required: 'Add a short subject' })}
         />
-        {errors.subject && (
-          <p className="text-red-400 text-xs mt-1 font-mono">{errors.subject.message}</p>
-        )}
-      </div>
+      </Field>
 
-      {/* Message */}
-      <div>
-        <label htmlFor="message" className={labelClass}>Message</label>
+      <Field id="message" label="Message" error={errors.message}>
         <textarea
           id="message"
-          rows={6}
-          placeholder="Tell me about your project..."
-          className={`${inputBase} resize-none ${errors.message ? 'border-red-500' : 'border-white/10'}`}
+          rows={5}
+          placeholder="Where do leads drop off today?"
+          className={`${input} resize-none py-3 leading-6 ${border('message')}`}
+          {...aria('message')}
           {...register('message', {
-            required: 'Message is required',
-            minLength: { value: 20, message: 'Message must be at least 20 characters' },
+            required: 'Add a message',
+            minLength: { value: 20, message: 'A little more detail helps, at least 20 characters' },
           })}
         />
-        {errors.message && (
-          <p className="text-red-400 text-xs mt-1 font-mono">{errors.message.message}</p>
-        )}
-      </div>
+      </Field>
 
-      {/* Submit Button */}
-      <motion.button
-        type="submit"
-        disabled={isSubmitting}
-        className={`w-full py-4 rounded-xl font-medium text-sm transition-all duration-300 flex items-center justify-center gap-3 ${
-          isSubmitting
-            ? 'bg-primary/30 text-primary/50 cursor-not-allowed'
-            : 'text-white hover:opacity-90'
-        }`}
-        style={{
-          background: isSubmitting
-            ? 'linear-gradient(135deg, #3C4245, #5F6769)'
-            : 'linear-gradient(135deg, #3C4245, #5F6769)',
-          height: '52px',
-        }}
-        whileHover={!isSubmitting ? { scale: 1.02 } : {}}
-        whileTap={!isSubmitting ? { scale: 0.98 } : {}}
-        data-cursor="hover"
-      >
-        {isSubmitting ? (
-          <>
-            <motion.div
-              className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-            />
-            Sending...
-          </>
-        ) : (
-          <>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="22" y1="2" x2="11" y2="13" />
-              <polygon points="22 2 15 22 11 13 2 9 22 2" />
-            </svg>
-            Send Message
-          </>
-        )}
-      </motion.button>
-    </motion.form>
+      <button type="submit" disabled={status === 'sending'} className="btn-primary w-full disabled:opacity-60">
+        {status === 'sending' ? 'Sending…' : 'Send message'}
+        {status !== 'sending' && <Send size={16} strokeWidth={1.5} />}
+      </button>
+    </form>
   )
 }

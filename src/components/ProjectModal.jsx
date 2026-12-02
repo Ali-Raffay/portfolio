@@ -1,225 +1,97 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
+import { ArrowUpRight, X } from 'lucide-react'
+
+const ease = [0.22, 1, 0.36, 1]
 
 export const ProjectModal = ({ project, onClose }) => {
-  const modalRef = useRef(null)
-  const [isMobile, setIsMobile] = useState(false)
+  const dialogRef = useRef(null)
 
   useEffect(() => {
-    setIsMobile(window.innerWidth <= 768)
-  }, [])
-
-  // Close on Escape key
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleEscape)
+    const previouslyFocused = document.activeElement
+    const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    dialogRef.current?.querySelector('button')?.focus()
 
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'Tab' && dialogRef.current) {
+        const nodes = dialogRef.current.querySelectorAll('a[href], button')
+        const first = nodes[0]
+        const last = nodes[nodes.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+    document.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('keydown', handleEscape)
-      document.body.style.overflow = 'auto'
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+      previouslyFocused?.focus?.()
     }
   }, [onClose])
 
-  // Focus trap
-  useEffect(() => {
-    if (modalRef.current) {
-      const focusable = modalRef.current.querySelectorAll(
-        'button, a, input, textarea, [tabindex]:not([tabindex="-1"])'
-      )
-      if (focusable.length > 0) focusable[0].focus()
-    }
-  }, [])
-
-  if (!project) return null
-
-  const desktopVariants = {
-    hidden: { opacity: 0, scale: 0.9 },
-    visible: { opacity: 1, scale: 1, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
-    exit: { opacity: 0, scale: 0.9, transition: { duration: 0.25 } },
-  }
-
-  const mobileVariants = {
-    hidden: { y: '100%' },
-    visible: { y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
-    exit: { y: '100%', transition: { duration: 0.3 } },
-  }
-
   return (
     <motion.div
-      className="fixed inset-0 z-[1000] flex items-center justify-center"
+      className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: 0.2, ease }}
     >
-      {/* Backdrop */}
-      <motion.div
-        className="absolute inset-0"
-        style={{
-          background: 'rgba(0,0,0,0.85)',
-          backdropFilter: 'blur(8px)',
-        }}
-        onClick={onClose}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      />
+      <div className="absolute inset-0 bg-ink-950/80" onClick={onClose} aria-hidden="true" />
 
-      {/* Modal Box */}
       <motion.div
-        ref={modalRef}
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
-        className={`relative z-10 ${
-          isMobile
-            ? 'w-screen h-screen rounded-none'
-            : 'w-[min(800px,90vw)] max-h-[90vh] rounded-2xl'
-        } overflow-y-auto`}
-        style={{
-          background: '#1a1a2e',
-          border: isMobile ? 'none' : '1px solid rgba(124,58,237,0.3)',
-          scrollbarWidth: 'thin',
-          scrollbarColor: `${project.color} transparent`,
-        }}
-        variants={isMobile ? mobileVariants : desktopVariants}
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-        data-lenis-prevent="true"
+        aria-labelledby="project-title"
+        className="relative max-h-[90svh] w-full max-w-[720px] overflow-y-auto rounded-t-2xl border border-line bg-ink-850 sm:rounded-2xl"
+        initial={{ y: 12, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 8, opacity: 0 }}
+        transition={{ duration: 0.3, ease }}
       >
-        {/* Color Header Band */}
-        <div
-          className="relative overflow-hidden"
-          style={{
-            height: isMobile ? '150px' : '200px',
-            background: `linear-gradient(135deg, ${project.color}, ${project.color}80, ${project.color}40)`,
-          }}
-        >
-          {/* Project title over the header */}
-          <div className="absolute inset-0 flex items-center justify-center px-8">
-            <h2
-              id="modal-title"
-              className="text-3xl md:text-4xl font-display font-800 text-white text-center drop-shadow-lg"
-            >
-              {project.title}
+        <div className="flex items-start justify-between gap-6 border-b border-line p-6 sm:p-8">
+          <div>
+            <p className="font-mono text-xs text-fg-3">{project.kind}</p>
+            <h2 id="project-title" className="mt-2 text-[28px] font-medium leading-[1.15] tracking-[-0.01em]">
+              {project.name}
             </h2>
           </div>
-
-          {/* Close Button */}
-          <motion.button
+          <button
+            type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/30 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:bg-primary transition-all"
-            whileHover={{ scale: 1.1, rotate: 90 }}
-            whileTap={{ scale: 0.9 }}
-            data-cursor="hover"
-            aria-label="Close modal"
+            aria-label="Close"
+            className="-mr-2 -mt-1 flex size-10 shrink-0 items-center justify-center rounded-[10px] text-fg-2 transition-colors duration-150 hover:bg-ink-800 hover:text-fg"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </motion.button>
+            <X size={18} strokeWidth={1.5} />
+          </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 md:p-10">
-          {/* Tech Stack Pills */}
-          <motion.div
-            className="flex flex-wrap gap-3 mb-8"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-          >
-            {project.tech.map((tech, i) => (
-              <motion.span
-                key={tech}
-                className="px-4 py-2 rounded-xl text-sm font-medium"
-                style={{
-                  backgroundColor: `${project.color}15`,
-                  color: project.color,
-                  border: `1px solid ${project.color}25`,
-                }}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.2 + i * 0.05 }}
-                whileHover={{
-                  scale: 1.05,
-                  backgroundColor: `${project.color}25`,
-                }}
-              >
-                {tech}
-              </motion.span>
+        <div className="p-6 sm:p-8">
+          <p className="text-[16px] leading-[1.7] text-fg-2">{project.fullDesc}</p>
+
+          <h3 className="mt-8 text-sm text-fg-3">Built with</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {project.tech.map((t) => (
+              <li key={t} className="rounded-md border border-line bg-ink-900 px-2.5 py-1 font-mono text-xs text-fg-2">
+                {t}
+              </li>
             ))}
-          </motion.div>
+          </ul>
 
-          {/* Full Description */}
-          <motion.div
-            className="mb-8"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-          >
-            <h3 className="text-sm font-mono font-medium text-primary mb-3 uppercase tracking-wider">
-              About This Project
-            </h3>
-            <p className="text-gray-300 leading-relaxed text-base">
-              {project.fullDesc}
-            </p>
-          </motion.div>
-
-          {/* Action Buttons */}
-          <motion.div
-            className="flex flex-col sm:flex-row gap-4"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
-          >
-            {project.github && (
-              <motion.a
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium text-sm border-2 hover:bg-primary hover:border-primary hover:text-white transition-all"
-                style={{
-                  borderColor: project.color,
-                  color: project.color,
-                }}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.98 }}
-                data-cursor="hover"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                </svg>
-                View on GitHub
-              </motion.a>
-            )}
-            {project.live && (
-              <motion.a
-                href={project.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-white font-medium text-sm transition-all hover:opacity-90"
-                style={{
-                  background: `linear-gradient(135deg, ${project.color}, ${project.color}cc)`,
-                }}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.98 }}
-                data-cursor="hover"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                  <polyline points="15 3 21 3 21 9" />
-                  <line x1="10" y1="14" x2="21" y2="3" />
-                </svg>
-                Live Demo
-              </motion.a>
-            )}
-          </motion.div>
+          {project.live && (
+            <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn-primary mt-10">
+              Visit live site
+              <ArrowUpRight size={16} strokeWidth={1.5} />
+            </a>
+          )}
         </div>
       </motion.div>
     </motion.div>
