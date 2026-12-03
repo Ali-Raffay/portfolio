@@ -26,20 +26,12 @@ If neither is set, the form opens the visitor's own mail app instead.
      Page: {{page}}
      ```
    - Save, then copy the **Template ID**.
-4. Optional auto-reply to the visitor: create a second template.
+4. Auto-reply to the visitor: create a second template.
    - To email: `{{user_email}}`
    - From name: `Reckson`, Reply To: `raffayrizvi2005@gmail.com`
-   - Subject: `Got your message`
-   - Content:
-     ```
-     Hi {{user_name}},
-
-     Thanks for reaching out about "{{subject}}". I read every message myself
-     and will reply within 24 hours.
-
-     Reckson
-     ```
-   - Copy its **Template ID**.
+   - Subject: `Got your message, {{user_name}}`
+   - Content: click **Edit Content > Code editor**, delete what is there, and paste all of `emailjs-autoreply.html`.
+   - Save, copy its **Template ID**, and put it in `AUTOREPLY_TEMPLATE_ID` in `src/components/ContactForm.jsx`.
 5. **Account > General:** copy the **Public Key**.
 
 ## 2. Google Sheet
