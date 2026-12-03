@@ -31,7 +31,7 @@ If neither is set, the form opens the visitor's own mail app instead.
    - From name: `Reckson`, Reply To: `raffayrizvi2005@gmail.com`
    - Subject: `Got your message, {{user_name}}`
    - Content: click **Edit Content > Code editor**, delete what is there, and paste all of `emailjs-autoreply.html`.
-   - Save, copy its **Template ID**, and put it in `AUTOREPLY_TEMPLATE_ID` in `src/components/ContactForm.jsx`.
+   - Save, copy its **Template ID** (currently `template_rgw4gp3`, set in `src/components/ContactForm.jsx`).
 5. **Account > General:** copy the **Public Key**.
 
 ## 2. Google Sheet

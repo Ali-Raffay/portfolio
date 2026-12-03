@@ -10,7 +10,7 @@ import { personalInfo } from '../data/portfolioData'
 const env = import.meta.env
 const SERVICE_ID = env.VITE_EMAILJS_SERVICE_ID || 'service_2zlro3b'
 const TEMPLATE_ID = env.VITE_EMAILJS_TEMPLATE_ID || 'template_7qyb1jm'
-const AUTOREPLY_TEMPLATE_ID = env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID || ''
+const AUTOREPLY_TEMPLATE_ID = env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID || 'template_rgw4gp3'
 const PUBLIC_KEY = env.VITE_EMAILJS_PUBLIC_KEY || 'pFGNIB6v_sFbWm2nZ'
 const SHEET_WEBHOOK_URL = env.VITE_SHEET_WEBHOOK_URL || ''
 const emailjsReady = Boolean(SERVICE_ID && TEMPLATE_ID && PUBLIC_KEY)
