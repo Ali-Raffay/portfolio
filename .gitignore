@@ -27,3 +27,5 @@ npm-debug.log*
 _old-design/
 design-options/
 pdf/
+
+.vercel

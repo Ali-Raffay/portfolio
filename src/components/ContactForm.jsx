@@ -4,14 +4,15 @@ import emailjs from '@emailjs/browser'
 import { Check, Send } from 'lucide-react'
 import { personalInfo } from '../data/portfolioData'
 
-// Keys come from .env (see .env.example). Each channel switches on when its keys
-// are set. With none set, the form opens the visitor's mail app instead, so it
-// never fails silently.
-const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID
-const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
-const AUTOREPLY_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID
-const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-const SHEET_WEBHOOK_URL = import.meta.env.VITE_SHEET_WEBHOOK_URL
+// EmailJS IDs are public by design (they ship in the browser bundle either way),
+// so they live here as defaults and the live site works with no extra setup.
+// A VITE_ variable in .env or Vercel overrides any of them.
+const env = import.meta.env
+const SERVICE_ID = env.VITE_EMAILJS_SERVICE_ID || 'service_2zlro3b'
+const TEMPLATE_ID = env.VITE_EMAILJS_TEMPLATE_ID || 'template_7qyb1jm'
+const AUTOREPLY_TEMPLATE_ID = env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID || ''
+const PUBLIC_KEY = env.VITE_EMAILJS_PUBLIC_KEY || 'pFGNIB6v_sFbWm2nZ'
+const SHEET_WEBHOOK_URL = env.VITE_SHEET_WEBHOOK_URL || ''
 const emailjsReady = Boolean(SERVICE_ID && TEMPLATE_ID && PUBLIC_KEY)
 const sheetReady = Boolean(SHEET_WEBHOOK_URL)
 
@@ -83,6 +84,15 @@ ${data.user_name} · ${data.user_email}`
       page: window.location.href,
       submitted_at: new Date().toISOString(),
     }
+    // Same values under EmailJS's default template names, so any template fills in.
+    Object.assign(params, {
+      name: params.user_name,
+      from_name: params.user_name,
+      email: params.user_email,
+      from_email: params.user_email,
+      title: params.subject,
+      time: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
+    })
 
     setStatus('sending')
     const jobs = []
