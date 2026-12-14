@@ -55,16 +55,16 @@ export const CaseStudyModal = ({ study, onClose }) => {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2, ease }}
     >
-      <div className="absolute inset-0 bg-ink-950/85" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-ink-950/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
 
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="case-title"
-        className="relative max-h-[92svh] w-full max-w-[880px] overflow-y-auto rounded-t-xl border border-line bg-ink-850 sm:rounded-xl"
+        className="relative max-h-[92svh] w-full max-w-[880px] overflow-y-auto glass-strong rounded-t-xl sm:rounded-xl"
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-6 border-b border-line bg-ink-850 p-6 lg:p-8">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-6 border-b border-white/10 bg-[#141416]/80 p-6 backdrop-blur-xl lg:p-8">
           <div>
             <p className="text-small text-fg-2">
               {study.client} · {study.kind}

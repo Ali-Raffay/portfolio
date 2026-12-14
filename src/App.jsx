@@ -10,6 +10,7 @@ import { Footer } from './components/Footer'
 export default function App() {
   return (
     <>
+      <div className="app-backdrop" aria-hidden="true" />
       <Nav />
       <main id="main">
         <Hero />

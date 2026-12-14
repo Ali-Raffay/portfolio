@@ -44,14 +44,14 @@ export const ProjectModal = ({ project, onClose }) => {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2, ease }}
     >
-      <div className="absolute inset-0 bg-ink-950/80" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-ink-950/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
 
       <motion.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-title"
-        className="relative max-h-[90svh] w-full max-w-[720px] overflow-y-auto rounded-t-xl border border-line bg-ink-850 sm:rounded-xl"
+        className="relative max-h-[90svh] w-full max-w-[720px] overflow-y-auto glass-strong rounded-t-xl sm:rounded-xl"
         initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 8, opacity: 0 }}

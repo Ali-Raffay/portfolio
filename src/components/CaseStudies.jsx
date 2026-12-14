@@ -8,7 +8,7 @@ const CaseCard = ({ study, onOpen }) => (
   <button
     type="button"
     onClick={() => onOpen(study)}
-    className="group flex h-full w-full flex-col rounded-xl border border-line bg-ink-850 p-6 text-left transition-colors duration-150 hover:border-line-strong hover:bg-ink-800 lg:p-8"
+    className="group flex h-full w-full flex-col glass glass-hover rounded-xl p-6 text-left lg:p-8"
     aria-label={`Read the case study: ${study.title}`}
   >
     <span className="text-small text-fg-2">

@@ -30,7 +30,7 @@ export const Nav = () => {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200 ${
-        scrolled || open ? 'border-line bg-ink-950/90 backdrop-blur-md' : 'border-transparent bg-ink-950'
+        scrolled || open ? 'border-white/10 bg-ink-950/55 backdrop-blur-xl backdrop-saturate-150' : 'border-transparent bg-transparent'
       }`}
     >
       <nav aria-label="Main" className="container-page flex h-16 items-center justify-between">

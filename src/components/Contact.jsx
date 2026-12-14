@@ -43,7 +43,7 @@ export const Contact = () => (
         </ul>
       </div>
 
-      <div className="col-span-12 rounded-xl border border-line bg-ink-850 p-6 lg:col-span-7 lg:p-8">
+      <div className="col-span-12 glass rounded-xl p-6 lg:col-span-7 lg:p-8">
         <ContactForm />
       </div>
     </div>

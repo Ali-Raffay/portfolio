@@ -12,7 +12,7 @@ const STEPS = [
 
 export const WorkflowTrace = () => (
   <figure
-    className="overflow-hidden rounded-xl border border-line bg-ink-850"
+    className="glass overflow-hidden rounded-xl"
     aria-label="Example workflow: a form submission is tagged, texted after two minutes, replies, and is booked for Thursday 10:30, seven minutes after the lead came in"
   >
     <figcaption className="flex h-12 items-center justify-between border-b border-line px-5 text-small">
