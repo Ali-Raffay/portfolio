@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, X } from 'lucide-react'
+import { Spark } from './Spark'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -81,10 +82,12 @@ export const ProjectModal = ({ project, onClose }) => {
           <p className="mt-3 text-body text-fg-2">{project.tech.join(' · ')}</p>
 
           {project.live && (
-            <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-8">
-              Visit live site
-              <ArrowUpRight size={16} strokeWidth={1.5} />
-            </a>
+            <Spark variant="live" className="mt-8 inline-flex">
+              <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                Visit live site
+                <ArrowUpRight size={16} strokeWidth={1.5} />
+              </a>
+            </Spark>
           )}
         </div>
       </motion.div>

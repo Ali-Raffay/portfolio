@@ -1,5 +1,6 @@
 import { personalInfo } from '../data/portfolioData'
 import { ContactForm } from './ContactForm'
+import { Spark } from './Spark'
 
 const links = [
   { label: 'LinkedIn', href: personalInfo.linkedin, external: true },
@@ -19,13 +20,17 @@ export const Contact = () => (
 
         <div className="mt-8 flex flex-wrap gap-3">
           {personalInfo.bookingUrl && (
-            <a href={personalInfo.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
-              Book a 15-minute call
-            </a>
+            <Spark variant="book">
+              <a href={personalInfo.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                Book a 15-minute call
+              </a>
+            </Spark>
           )}
-          <a href={`mailto:${personalInfo.email}`} className="btn-secondary">
-            {personalInfo.email}
-          </a>
+          <Spark variant="email">
+            <a href={`mailto:${personalInfo.email}`} className="btn-secondary">
+              {personalInfo.email}
+            </a>
+          </Spark>
         </div>
 
         <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">

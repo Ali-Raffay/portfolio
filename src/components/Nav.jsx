@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { personalInfo } from '../data/portfolioData'
 import { cta, ctaProps } from './cta'
+import { Spark } from './Spark'
 
 const links = [
   { label: 'Work', href: '#case-studies' },
@@ -44,9 +45,11 @@ export const Nav = () => {
               {l.label}
             </a>
           ))}
-          <a href={cta.href} {...ctaProps} className="btn-secondary h-10 px-4">
-            {cta.label}
-          </a>
+          <Spark variant="nav">
+            <a href={cta.href} {...ctaProps} className="btn-secondary h-10 px-4">
+              {cta.label}
+            </a>
+          </Spark>
         </div>
 
         <button
@@ -76,9 +79,11 @@ export const Nav = () => {
               </li>
             ))}
           </ul>
-          <a href={cta.href} {...ctaProps} onClick={() => setOpen(false)} className="btn-primary mt-6 h-12 w-full">
-            {cta.label}
-          </a>
+          <Spark variant="navMobile" className="mt-6 flex w-full">
+            <a href={cta.href} {...ctaProps} onClick={() => setOpen(false)} className="btn-primary h-12 w-full">
+              {cta.label}
+            </a>
+          </Spark>
         </div>
       )}
     </header>

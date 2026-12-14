@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { projects } from '../data/portfolioData'
 import { ScreenshotFrame } from './ProjectMedia'
+import { Spark } from './Spark'
 import { ProjectModal } from './ProjectModal'
 
 const FunnelRow = ({ project, onOpen }) => (
@@ -16,14 +17,18 @@ const FunnelRow = ({ project, onOpen }) => (
       <p className="mt-3 text-body text-fg-2">{project.shortDesc}</p>
       <p className="mt-4 text-small text-fg-2">{project.tech.join(' · ')}</p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <button type="button" onClick={() => onOpen(project)} className="btn-secondary">
-          Read the build
-          <ArrowRight size={16} strokeWidth={1.5} />
-        </button>
-        <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn px-3 text-fg-2 hover:text-fg">
-          Live site
-          <ArrowUpRight size={16} strokeWidth={1.5} />
-        </a>
+        <Spark variant="build">
+          <button type="button" onClick={() => onOpen(project)} className="btn-secondary">
+            Read the build
+            <ArrowRight size={16} strokeWidth={1.5} />
+          </button>
+        </Spark>
+        <Spark variant="live">
+          <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn px-3 text-fg-2 hover:text-fg">
+            Live site
+            <ArrowUpRight size={16} strokeWidth={1.5} />
+          </a>
+        </Spark>
       </div>
     </div>
   </article>

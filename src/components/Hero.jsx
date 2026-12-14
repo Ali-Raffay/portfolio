@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { proof } from '../data/portfolioData'
 import { WorkflowTrace } from './WorkflowTrace'
 import { cta, ctaProps } from './cta'
+import { Spark } from './Spark'
 
 // The hero splits 6 / 6 (other sections use 5 / 7) so the headline keeps to three lines.
 // The page's only motion: one short fade-up when it loads.
@@ -23,12 +24,16 @@ export const Hero = () => {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={cta.href} {...ctaProps} className="btn-primary max-sm:h-12">
-              {cta.label}
-            </a>
-            <a href="#case-studies" className="btn-secondary max-sm:h-12">
-              See case studies
-            </a>
+            <Spark variant="heroPrimary">
+              <a href={cta.href} {...ctaProps} className="btn-primary max-sm:h-12">
+                {cta.label}
+              </a>
+            </Spark>
+            <Spark variant="heroSecondary">
+              <a href="#case-studies" className="btn-secondary max-sm:h-12">
+                See case studies
+              </a>
+            </Spark>
           </div>
 
           <dl className="mt-10 grid max-w-[480px] grid-cols-3 gap-6 border-t border-line pt-6">

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import emailjs from '@emailjs/browser'
 import { Check, Send } from 'lucide-react'
 import { personalInfo } from '../data/portfolioData'
+import { Spark } from './Spark'
 
 // EmailJS IDs are public by design (they ship in the browser bundle either way),
 // so they live here as defaults and the live site works with no extra setup.
@@ -188,10 +189,12 @@ ${data.user_name} · ${data.user_email}`
         <input id="website" tabIndex={-1} autoComplete="off" {...register('website')} />
       </div>
 
-      <button type="submit" disabled={status === 'sending'} className="btn-primary w-full sm:w-auto disabled:opacity-60">
-        {status === 'sending' ? 'Sending…' : 'Send message'}
-        {status !== 'sending' && <Send size={16} strokeWidth={1.5} />}
-      </button>
+      <Spark variant="submit" className="flex w-full sm:inline-flex sm:w-auto">
+        <button type="submit" disabled={status === 'sending'} className="btn-primary w-full sm:w-auto disabled:opacity-60">
+          {status === 'sending' ? 'Sending…' : 'Send message'}
+          {status !== 'sending' && <Send size={16} strokeWidth={1.5} />}
+        </button>
+      </Spark>
     </form>
   )
 }
