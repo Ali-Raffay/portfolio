@@ -16,6 +16,12 @@ const SHEET_WEBHOOK_URL = env.VITE_SHEET_WEBHOOK_URL || ''
 const emailjsReady = Boolean(SERVICE_ID && TEMPLATE_ID && PUBLIC_KEY)
 const sheetReady = Boolean(SHEET_WEBHOOK_URL)
 
+// The form has no subject field, so the emails use the start of the message as one.
+const summarize = (text) => {
+  const first = text.trim().split(/(?<=[.?!])\s|\n/)[0]
+  return first.length > 70 ? `${first.slice(0, 67).trimEnd()}…` : first
+}
+
 const sendEmails = async (params) => {
   await emailjs.send(SERVICE_ID, TEMPLATE_ID, params, { publicKey: PUBLIC_KEY })
   // The auto-reply is a courtesy: if it fails, the lead still reached you.
@@ -36,17 +42,14 @@ const saveToSheet = (params) =>
     body: JSON.stringify(params),
   })
 
-const input =
-  'w-full rounded-[10px] border bg-ink-900 px-4 text-[15px] text-fg placeholder:text-fg-3 transition-colors duration-150 focus:border-accent/60 focus:outline-none'
-
 const Field = ({ id, label, error, children }) => (
   <div>
-    <label htmlFor={id} className="mb-2 block text-sm text-fg-2">
+    <label htmlFor={id} className="mb-2 block text-small text-fg-2">
       {label}
     </label>
     {children}
     {error && (
-      <p id={`${id}-error`} className="mt-2 text-[13px] text-[#e5484d]">
+      <p id={`${id}-error`} className="mt-2 text-small text-[#f0898c]">
         {error.message}
       </p>
     )}
@@ -70,7 +73,7 @@ export const ContactForm = () => {
       const body = `${data.message}
 
 ${data.user_name} · ${data.user_email}`
-      window.location.href = `mailto:${personalInfo.email}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(body)}`
+      window.location.href = `mailto:${personalInfo.email}?subject=${encodeURIComponent(summarize(data.message))}&body=${encodeURIComponent(body)}`
       return
     }
 
@@ -78,7 +81,7 @@ ${data.user_name} · ${data.user_email}`
       user_name: data.user_name.trim(),
       user_email: data.user_email.trim(),
       reply_to: data.user_email.trim(),
-      subject: data.subject.trim(),
+      subject: summarize(data.message),
       message: data.message.trim(),
       to_email: personalInfo.email,
       page: window.location.href,
@@ -115,15 +118,15 @@ ${data.user_name} · ${data.user_email}`
   if (status === 'sent') {
     return (
       <div className="flex flex-col items-start py-8" role="status">
-        <span className="flex size-10 items-center justify-center rounded-[10px] bg-accent text-ink-950">
+        <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-ink-950">
           <Check size={18} strokeWidth={1.5} />
         </span>
-        <h3 className="mt-6 text-xl font-medium">Message sent</h3>
-        <p className="mt-2 text-[15px] text-fg-2">I’ll get back to you within 24 hours.</p>
+        <h3 className="mt-6 text-h3">Message sent</h3>
+        <p className="mt-2 text-body text-fg-2">I’ll get back to you within 24 hours.</p>
         <button
           type="button"
           onClick={() => setStatus('idle')}
-          className="mt-6 text-sm text-fg-2 underline-offset-4 hover:text-fg hover:underline"
+          className="mt-6 text-[15px] text-fg-2 underline-offset-4 hover:text-fg hover:underline"
         >
           Send another message
         </button>
@@ -131,23 +134,23 @@ ${data.user_name} · ${data.user_email}`
     )
   }
 
-  const border = (name) => (errors[name] ? 'border-[#e5484d]/60' : 'border-line')
+  const border = (name) => (errors[name] ? '!border-[#e5484d]/70' : '')
   const aria = (name) => ({ 'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? `${name}-error` : undefined })
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
       {status === 'error' && (
-        <p role="alert" className="rounded-[10px] border border-[#e5484d]/30 bg-[#e5484d]/10 px-4 py-3 text-sm text-fg">
+        <p role="alert" className="rounded-lg border border-[#e5484d]/40 bg-[#e5484d]/10 px-4 py-3 text-[15px] text-fg">
           The message didn’t go through. Try again, or email {personalInfo.email} directly.
         </p>
       )}
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <Field id="user_name" label="Name" error={errors.user_name}>
           <input
             id="user_name"
             autoComplete="name"
-            className={`${input} h-11 ${border('user_name')}`}
+            className={`field ${border('user_name')}`}
             {...aria('user_name')}
             {...register('user_name', { required: 'Add your name', minLength: { value: 2, message: 'Add your full name' } })}
           />
@@ -157,7 +160,7 @@ ${data.user_name} · ${data.user_email}`
             id="user_email"
             type="email"
             autoComplete="email"
-            className={`${input} h-11 ${border('user_email')}`}
+            className={`field ${border('user_email')}`}
             {...aria('user_email')}
             {...register('user_email', {
               required: 'Add your email',
@@ -167,22 +170,11 @@ ${data.user_name} · ${data.user_email}`
         </Field>
       </div>
 
-      <Field id="subject" label="What do you need" error={errors.subject}>
-        <input
-          id="subject"
-          placeholder="Funnel build, workflow audit, CRM setup"
-          className={`${input} h-11 ${border('subject')}`}
-          {...aria('subject')}
-          {...register('subject', { required: 'Add a short subject' })}
-        />
-      </Field>
-
       <Field id="message" label="Message" error={errors.message}>
         <textarea
           id="message"
-          rows={5}
           placeholder="Where do leads drop off today?"
-          className={`${input} resize-none py-3 leading-6 ${border('message')}`}
+          className={`field h-[120px] resize-none py-3 leading-6 ${border('message')}`}
           {...aria('message')}
           {...register('message', {
             required: 'Add a message',
@@ -196,7 +188,7 @@ ${data.user_name} · ${data.user_email}`
         <input id="website" tabIndex={-1} autoComplete="off" {...register('website')} />
       </div>
 
-      <button type="submit" disabled={status === 'sending'} className="btn-primary w-full disabled:opacity-60">
+      <button type="submit" disabled={status === 'sending'} className="btn-primary w-full sm:w-auto disabled:opacity-60">
         {status === 'sending' ? 'Sending…' : 'Send message'}
         {status !== 'sending' && <Send size={16} strokeWidth={1.5} />}
       </button>

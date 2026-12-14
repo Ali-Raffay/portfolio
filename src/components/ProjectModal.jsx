@@ -51,16 +51,16 @@ export const ProjectModal = ({ project, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-title"
-        className="relative max-h-[90svh] w-full max-w-[720px] overflow-y-auto rounded-t-2xl border border-line bg-ink-850 sm:rounded-2xl"
+        className="relative max-h-[90svh] w-full max-w-[720px] overflow-y-auto rounded-t-xl border border-line bg-ink-850 sm:rounded-xl"
         initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 8, opacity: 0 }}
         transition={{ duration: 0.3, ease }}
       >
-        <div className="flex items-start justify-between gap-6 border-b border-line p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-6 border-b border-line p-6 lg:p-8">
           <div>
-            <p className="font-mono text-xs text-fg-3">{project.kind}</p>
-            <h2 id="project-title" className="mt-2 text-[28px] font-medium leading-[1.15] tracking-[-0.01em]">
+            <p className="text-small text-fg-2">{project.kind}</p>
+            <h2 id="project-title" className="mt-2 text-h2">
               {project.name}
             </h2>
           </div>
@@ -68,26 +68,20 @@ export const ProjectModal = ({ project, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 -mt-1 flex size-10 shrink-0 items-center justify-center rounded-[10px] text-fg-2 transition-colors duration-150 hover:bg-ink-800 hover:text-fg"
+            className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-lg text-fg-2 transition-colors duration-150 hover:bg-ink-800 hover:text-fg"
           >
             <X size={18} strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="p-6 sm:p-8">
-          <p className="text-[16px] leading-[1.7] text-fg-2">{project.fullDesc}</p>
+        <div className="p-6 lg:p-8">
+          <p className="max-w-measure text-body text-fg-2">{project.fullDesc}</p>
 
-          <h3 className="mt-8 text-sm text-fg-3">Built with</h3>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {project.tech.map((t) => (
-              <li key={t} className="rounded-md border border-line bg-ink-900 px-2.5 py-1 font-mono text-xs text-fg-2">
-                {t}
-              </li>
-            ))}
-          </ul>
+          <h3 className="mt-8 text-small font-medium text-fg-2">Built with</h3>
+          <p className="mt-3 text-body text-fg-2">{project.tech.join(' · ')}</p>
 
           {project.live && (
-            <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn-primary mt-10">
+            <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-8">
               Visit live site
               <ArrowUpRight size={16} strokeWidth={1.5} />
             </a>

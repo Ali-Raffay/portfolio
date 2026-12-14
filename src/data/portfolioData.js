@@ -10,7 +10,18 @@ export const personalInfo = {
   linkedin: 'https://www.linkedin.com/in/ali-raffay-8588b8399',
   // A city is enough for a public page; the full street address was removed.
   location: 'Multan, Pakistan',
+  availability: 'Freelance and full-time',
+  // Paste a booking page here (for example a GoHighLevel calendar link). While it is empty,
+  // the "Book a call" buttons become "Get in touch" and go to the contact form instead.
+  bookingUrl: '',
 }
+
+// Hero proof row. Each figure appears once on the page.
+export const proof = [
+  { value: '400+', label: 'workflows shipped' },
+  { value: '70%', label: 'faster lead response' },
+  { value: '4', label: 'US healthcare clients' },
+]
 
 export const skills = [
   { category: 'GHL and automation', items: ['GHL funnels', 'GHL workflows and automations', 'Pipelines and lifecycle messaging'] },
@@ -38,6 +49,7 @@ export const experience = [
     title: 'CRM and automation associate',
     org: 'Executions.io · delivery partner for Solid Ground Agency',
     years: '2026–now',
+    summary: 'GoHighLevel builds and audits for Solid Ground Agency’s US healthcare clients, reported weekly.',
     description:
       'Build and audit GoHighLevel systems for Solid Ground Agency’s US healthcare clients: intake pipelines, insurance verification flows, booking flows, hiring forms and sending domains. Rebuilt a 71-page client website on Elementor Pro, audited three live accounts, and report to the agency every week.',
   },
@@ -45,6 +57,7 @@ export const experience = [
     title: 'VA and automations expert',
     org: 'GHL Mastery',
     years: '2025–2026',
+    summary: 'End-to-end workflow delivery: 35% fewer revisions and 60% fewer missed-trigger issues.',
     description:
       'Own end-to-end workflow delivery across client accounts: triggers, tagging, pipeline movement and lifecycle messaging. Shipped 400+ production workflows, cutting revisions by 35% and reducing missed-trigger issues by 60%.',
   },
@@ -52,6 +65,7 @@ export const experience = [
     title: 'Marketing automations and system build expert',
     org: 'Leadstacker',
     years: '2023–2025',
+    summary: 'Funnels and nurture automations: 22% better lead-to-appointment conversion, 15–30% more replies.',
     description:
       'Built funnels and nurture automations that improved lead-to-appointment conversion by 22% and increased reply rates by 15–30% through smarter timing and segmentation. Set up pipeline reporting that made performance visible without extra meetings.',
   },
@@ -226,7 +240,14 @@ export const clients = [
 export const caseStudies = [
   {
     id: 'sunshine-booking',
+    clientId: 'sunshine',
     client: 'Sunshine Advantage',
+    keyStat: { value: '71', label: 'pages rebuilt and checked before launch' },
+    also: [
+      'Audited the live sub-account (73 workflows, 96 email templates, 55 tags) and built a snapshot checklist to replicate it',
+      'SEO updates on 7 service pages: H1s, Rank Math meta, new FAQ sections',
+      'Lead-source sheet from the GHL Attribution Report, reconciled month by month',
+    ],
     kind: 'Website migration and booking flow',
     title: 'One booking path for a six-state ABA provider',
     result: '71 pages live on Nov 30, 2026; every family booking runs through GoHighLevel.',
@@ -251,7 +272,13 @@ export const caseStudies = [
   },
   {
     id: 'power-intake',
+    clientId: 'power-aba',
     client: 'Power ABA',
+    keyStat: { value: '48 h', label: 'deadline on every insurance check' },
+    also: [
+      'Consultation calendars with 24 h and 1 h reminders, each alerting the right inbox',
+      'New copy for every staff alert and confirmation, in English and Spanish',
+    ],
     kind: 'Intake automation',
     title: 'An intake system rebuilt around one coordinator',
     result: 'One owner for every lead, a 48-hour insurance deadline, and email from a verified domain.',
@@ -276,7 +303,10 @@ export const caseStudies = [
   },
   {
     id: 'abi-audit',
+    clientId: 'team-abi',
     client: 'Team ABI',
+    keyStat: { value: '56', label: 'findings, each with severity and fix' },
+    also: ['Reviewed the redesigned website on staging and caught two launch blockers'],
     kind: 'System audit',
     title: 'A 56-finding audit of a live intake system',
     result: 'Every finding sized and prioritised, and a 24-slide deck that trains the team.',
@@ -300,6 +330,7 @@ export const caseStudies = [
   {
     id: 'api-audit',
     client: 'Agency client account',
+    keyStat: { value: '6,405', label: 'contacts checked through the GHL API' },
     kind: 'Custom tooling',
     title: 'Email history for 6,405 contacts, via the GHL API',
     result: 'A report of who had ever replied, where GoHighLevel workflows can’t look back.',

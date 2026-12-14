@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { personalInfo } from '../data/portfolioData'
+import { cta, ctaProps } from './cta'
 
 const links = [
+  { label: 'Work', href: '#case-studies' },
   { label: 'About', href: '#about' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Case studies', href: '#case-studies' },
-  { label: 'Work', href: '#work' },
   { label: 'Contact', href: '#contact' },
 ]
 
@@ -30,30 +29,29 @@ export const Nav = () => {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-200 ease-out ${
-        scrolled || open ? 'border-line bg-ink-950/80 backdrop-blur-md' : 'border-transparent'
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200 ${
+        scrolled || open ? 'border-line bg-ink-950/90 backdrop-blur-md' : 'border-transparent bg-ink-950'
       }`}
     >
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-page items-center justify-between px-6 md:px-8">
-        <a href="#home" className="flex items-center gap-2 text-[17px] font-medium">
-          <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
+      <nav aria-label="Main" className="container-page flex h-16 items-center justify-between">
+        <a href="#home" className="text-[17px] font-semibold">
           {personalInfo.name}
         </a>
 
         <div className="hidden items-center gap-8 md:flex">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="text-sm text-fg-2 transition-colors duration-150 hover:text-fg">
+            <a key={l.href} href={l.href} className="text-[15px] text-fg-2 transition-colors duration-150 hover:text-fg">
               {l.label}
             </a>
           ))}
-          <a href="#contact" className="btn-light h-9 px-4 text-sm">
-            Start a project
+          <a href={cta.href} {...ctaProps} className="btn-secondary h-10 px-4">
+            {cta.label}
           </a>
         </div>
 
         <button
           type="button"
-          className="-mr-2 flex size-10 items-center justify-center rounded-[10px] text-fg-2 hover:text-fg md:hidden"
+          className="-mr-2 flex size-11 items-center justify-center rounded-lg text-fg-2 hover:text-fg md:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -64,8 +62,8 @@ export const Nav = () => {
       </nav>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-line px-6 pb-6 pt-2 md:hidden">
-          <ul className="flex flex-col">
+        <div id="mobile-menu" className="container-page border-t border-line pb-6 pt-2 md:hidden">
+          <ul>
             {links.map((l) => (
               <li key={l.href}>
                 <a
@@ -78,8 +76,8 @@ export const Nav = () => {
               </li>
             ))}
           </ul>
-          <a href="#contact" onClick={() => setOpen(false)} className="btn-primary mt-6 w-full">
-            Start a project
+          <a href={cta.href} {...ctaProps} onClick={() => setOpen(false)} className="btn-primary mt-6 h-12 w-full">
+            {cta.label}
           </a>
         </div>
       )}

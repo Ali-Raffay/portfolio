@@ -1,13 +1,22 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
-import { FlowTrace } from './FlowTrace'
+import { clients } from '../data/portfolioData'
 
 const ease = [0.22, 1, 0.36, 1]
 
-// Same dialog behaviour as ProjectModal: focus trap, Escape to close, scroll lock, focus restored on close.
+const Block = ({ title, children }) => (
+  <div>
+    <h3 className="text-small font-medium text-fg-2">{title}</h3>
+    {children}
+  </div>
+)
+
+// Focus trap, Escape to close, scroll lock, focus restored on close.
 export const CaseStudyModal = ({ study, onClose }) => {
   const dialogRef = useRef(null)
+  const client = clients.find((c) => c.id === study.clientId)
+  const audit = study.id === 'abi-audit'
 
   useEffect(() => {
     const previouslyFocused = document.activeElement
@@ -38,8 +47,6 @@ export const CaseStudyModal = ({ study, onClose }) => {
     }
   }, [onClose])
 
-  const warn = study.id === 'abi-audit'
-
   return (
     <motion.div
       className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6"
@@ -48,80 +55,90 @@ export const CaseStudyModal = ({ study, onClose }) => {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2, ease }}
     >
-      <div className="absolute inset-0 bg-ink-950/80" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-ink-950/85" onClick={onClose} aria-hidden="true" />
 
-      <motion.div
+      <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="case-title"
-        className="relative max-h-[92svh] w-full max-w-[920px] overflow-y-auto rounded-t-2xl border border-line bg-ink-850 sm:rounded-2xl"
-        initial={{ y: 12, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 8, opacity: 0 }}
-        transition={{ duration: 0.3, ease }}
+        className="relative max-h-[92svh] w-full max-w-[880px] overflow-y-auto rounded-t-xl border border-line bg-ink-850 sm:rounded-xl"
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-6 border-b border-line bg-ink-850/95 p-6 backdrop-blur sm:p-8">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-6 border-b border-line bg-ink-850 p-6 lg:p-8">
           <div>
-            <p className="font-mono text-xs text-fg-3">
+            <p className="text-small text-fg-2">
               {study.client} · {study.kind}
             </p>
-            <h2 id="case-title" className="mt-2 text-[26px] font-medium leading-[1.15] tracking-[-0.01em] sm:text-[30px]">
+            <h2 id="case-title" className="mt-2 text-h2">
               {study.title}
             </h2>
+            {client && (
+              <p className="mt-3 text-small text-fg-2">
+                {client.sector} · {client.status}
+              </p>
+            )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 -mt-1 flex size-10 shrink-0 items-center justify-center rounded-[10px] text-fg-2 transition-colors duration-150 hover:bg-ink-800 hover:text-fg"
+            className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-lg text-fg-2 transition-colors duration-150 hover:bg-ink-800 hover:text-fg"
           >
             <X size={18} strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="space-y-10 p-6 sm:p-8">
-          <div className="rounded-xl border border-accent/25 bg-accent/[0.06] p-5">
-            <p className="font-mono text-xs text-accent">Result</p>
-            <p className="mt-2 text-[17px] leading-[1.55] text-fg">{study.result}</p>
+        <div className="space-y-12 p-6 lg:p-8">
+          <div>
+            <p className="text-lead text-fg">{study.result}</p>
+            {client?.metrics.length > 0 && (
+              <dl className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
+                {client.metrics.map((m) => (
+                  <div key={m.label} className="flex flex-col">
+                    <dt className="order-2 mt-2 text-small text-fg-2">{m.label}</dt>
+                    <dd className="tabular order-1 text-stat text-fg">
+                      {m.value}
+                      {m.suffix}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
 
-          <div>
-            <h3 className="text-sm text-fg-3">The problem</h3>
-            <p className="mt-3 text-[16px] leading-[1.7] text-fg-2">{study.problem}</p>
-          </div>
+          <Block title="The problem">
+            <p className="mt-3 max-w-measure text-body text-fg-2">{study.problem}</p>
+          </Block>
 
-          <div>
-            <h3 className="text-sm text-fg-3">{warn ? 'What the audit found' : 'How the system runs'}</h3>
-            <div className="mt-5 rounded-xl border border-line bg-ink-900 p-5">
-              <FlowTrace steps={study.flow} label={`${study.title}: ${warn ? 'findings' : 'flow'}`} tone={warn ? 'warn' : 'accent'} loop />
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-sm text-fg-3">What I did</h3>
+          <Block title={audit ? 'What the audit found' : 'How the system runs'}>
             <ol className="mt-3">
-              {study.steps.map((s, i) => (
-                <li key={s} className="flex gap-4 border-t border-line py-4 text-[15px] leading-[1.6] text-fg-2">
-                  <span className="tabular w-6 shrink-0 font-mono text-xs leading-6 text-fg-3">{String(i + 1).padStart(2, '0')}</span>
+              {study.flow.map((f, i) => (
+                <li key={f.label} className="flex gap-4 border-t border-line py-4">
+                  <span className="tabular w-6 shrink-0 font-mono text-small text-fg-2">{i + 1}</span>
+                  <span className="text-body text-fg">
+                    {f.label} <span className="text-fg-2">· {f.meta}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Block>
+
+          <Block title="What I did">
+            <ol className="mt-3">
+              {[...study.steps, ...(study.also || [])].map((s, i) => (
+                <li key={s} className="flex gap-4 border-t border-line py-4 text-body text-fg-2">
+                  <span className="tabular w-6 shrink-0 font-mono text-small leading-[27px] text-fg-2">{i + 1}</span>
                   <span>{s}</span>
                 </li>
               ))}
             </ol>
-          </div>
+          </Block>
 
-          <div>
-            <h3 className="text-sm text-fg-3">Built with</h3>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {study.stack.map((t) => (
-                <li key={t} className="rounded-md border border-line bg-ink-900 px-2.5 py-1 font-mono text-xs text-fg-2">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Block title="Built with">
+            <p className="mt-3 text-body text-fg-2">{study.stack.join(' · ')}</p>
+          </Block>
         </div>
-      </motion.div>
+      </div>
     </motion.div>
   )
 }

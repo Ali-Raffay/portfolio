@@ -1,88 +1,56 @@
-import { education, experience, personalInfo, skills } from '../data/portfolioData'
-import { SectionLabel } from './SectionLabel'
+import { education, experience, personalInfo } from '../data/portfolioData'
 
-const Entry = ({ item }) => (
-  <li className="grid gap-2 border-t border-line py-6 sm:grid-cols-[112px_1fr] sm:gap-6">
-    <span className="tabular font-mono text-xs leading-6 text-fg-3">{item.years}</span>
+const Row = ({ years, title, org, summary }) => (
+  <li className="grid gap-1 border-t border-line py-4 sm:grid-cols-[112px_1fr] sm:gap-6">
+    <span className="tabular text-small text-fg-2">{years}</span>
     <div>
-      <h4 className="text-base font-medium text-fg">{item.title}</h4>
-      <p className="mt-0.5 text-sm text-fg-2">{item.org}</p>
-      <p className="mt-3 text-[15px] leading-[1.65] text-fg-2">{item.description}</p>
+      <p className="text-body text-fg">{title}</p>
+      <p className="text-small text-fg-2">{org}</p>
+      {summary && <p className="mt-2 text-small text-fg-2">{summary}</p>}
     </div>
   </li>
 )
 
 const facts = [
   { label: 'Based in', value: personalInfo.location },
-  { label: 'Email', value: personalInfo.email, href: `mailto:${personalInfo.email}` },
-  { label: 'Availability', value: 'Freelance and full-time' },
+  { label: 'Availability', value: personalInfo.availability },
 ]
 
 export const About = () => (
-  <section id="about" className="border-t border-line px-6 py-24 md:px-8 md:py-32">
-    <div className="mx-auto grid max-w-page gap-16 lg:grid-cols-[1fr_1.25fr] lg:gap-24">
-      <div className="lg:sticky lg:top-28 lg:self-start">
-        <SectionLabel index="01">About</SectionLabel>
-        <h2 className="mt-6 text-[32px] font-medium leading-[1.12] tracking-[-0.02em] md:text-[40px]">
-          Automations stay consistent even when people don’t
-        </h2>
-        <p className="mt-6 text-[17px] leading-[1.65] text-fg-2">
-          I build the systems behind the follow-up: triggers, tags, pipeline movement and lifecycle messages that run
-          the same way at 2 a.m. as they do at 2 p.m. Clients see response times drop by 70% and show-up rates rise by
-          18–25%, through segmentation, well-timed workflows and clean pipeline logic.
+  <section id="about" className="section">
+    <div className="container-page grid-page gap-y-12">
+      <div className="col-span-12 lg:col-span-5">
+        <p className="eyebrow">About</p>
+        <h2 className="mt-3 text-h2">Automations stay consistent even when people don’t</h2>
+        <p className="mt-4 max-w-measure text-body text-fg-2">
+          I’m {personalInfo.name}, a {personalInfo.role.toLowerCase()} working in {personalInfo.focus}. I build the
+          systems behind the follow-up: triggers, tags, pipeline movement and lifecycle messages that run the same at 2
+          a.m. as at 2 p.m. Clients see show-up rates rise by 18–25% through segmentation and clean pipeline logic.
         </p>
-
-        <dl className="mt-10 border-b border-line">
+        <dl className="mt-8 border-b border-line">
           {facts.map((f) => (
-            <div key={f.label} className="flex items-baseline justify-between gap-6 border-t border-line py-3">
-              <dt className="text-sm text-fg-3">{f.label}</dt>
-              <dd className="text-right text-sm text-fg">
-                {f.href ? (
-                  <a href={f.href} className="transition-colors duration-150 hover:text-accent">
-                    {f.value}
-                  </a>
-                ) : (
-                  f.value
-                )}
-              </dd>
+            <div key={f.label} className="flex items-baseline justify-between gap-6 border-t border-line py-4">
+              <dt className="text-small text-fg-2">{f.label}</dt>
+              <dd className="text-right text-[15px] text-fg">{f.value}</dd>
             </div>
           ))}
         </dl>
       </div>
 
-      <div className="space-y-16">
+      <div className="col-span-12 space-y-12 lg:col-span-7">
         <div>
-          <h3 className="mb-2 text-sm text-fg-3">Experience</h3>
-          <ul>
+          <h3 className="text-small font-medium text-fg-2">Experience</h3>
+          <ul className="mt-3 border-b border-line">
             {experience.map((e) => (
-              <Entry key={e.org} item={e} />
+              <Row key={e.org} years={e.years} title={e.title} org={e.org} summary={e.summary} />
             ))}
           </ul>
         </div>
-
         <div>
-          <h3 className="mb-2 text-sm text-fg-3">Tools and skills</h3>
-          <div className="grid gap-8 border-t border-line pt-6 sm:grid-cols-3">
-            {skills.map((group) => (
-              <div key={group.category}>
-                <p className="text-sm font-medium text-fg">{group.category}</p>
-                <ul className="mt-3 space-y-2">
-                  {group.items.map((s) => (
-                    <li key={s} className="text-[15px] text-fg-2">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h3 className="mb-2 text-sm text-fg-3">Education</h3>
-          <ul>
+          <h3 className="text-small font-medium text-fg-2">Education</h3>
+          <ul className="mt-3 border-b border-line">
             {education.map((e) => (
-              <Entry key={e.org} item={e} />
+              <Row key={e.org} years={e.years} title={e.title} org={e.org} />
             ))}
           </ul>
         </div>
