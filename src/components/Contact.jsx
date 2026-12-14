@@ -48,8 +48,10 @@ export const Contact = () => (
         </ul>
       </div>
 
-      <div className="col-span-12 glass rounded-xl p-6 lg:col-span-7 lg:p-8">
-        <ContactForm />
+      <div data-form-sky className="relative col-span-12 lg:col-span-7">
+        <div className="glass relative z-10 rounded-xl p-6 lg:p-8">
+          <ContactForm />
+        </div>
       </div>
     </div>
   </section>

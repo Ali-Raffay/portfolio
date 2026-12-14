@@ -4,6 +4,7 @@ import emailjs from '@emailjs/browser'
 import { Check, Send } from 'lucide-react'
 import { personalInfo } from '../data/portfolioData'
 import { Spark } from './Spark'
+import { crash, flyAway } from './planeFlight'
 
 // EmailJS IDs are public by design (they ship in the browser bundle either way),
 // so they live here as defaults and the live site works with no extra setup.
@@ -59,6 +60,10 @@ const Field = ({ id, label, error, children }) => (
 
 export const ContactForm = () => {
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const [flying, setFlying] = useState(false) // the plane is out on a flight, so the orbiting one hides
+  const [notice, setNotice] = useState(0) // > 0 shows "Please complete the form"; the number replays its shake
+  const formRef = useRef(null)
+  const flightRef = useRef(Promise.resolve())
   const {
     register,
     handleSubmit,
@@ -107,6 +112,9 @@ ${data.user_name} · ${data.user_email}`
       .filter((r) => r.status === 'rejected')
       .forEach((r) => console.error('Contact form delivery failed', r.reason))
 
+    // Let the plane finish crossing the form before the card changes.
+    await flightRef.current
+
     // One channel getting through is enough: the lead is not lost.
     if (results.some((r) => r.status === 'fulfilled')) {
       setStatus('sent')
@@ -114,6 +122,42 @@ ${data.user_name} · ${data.user_email}`
     } else {
       setStatus('error')
     }
+  }
+
+  // The orbiting plane, the sky the flights happen in, and the icon to copy.
+  const flightSetup = () => {
+    const form = formRef.current
+    const orbit = form?.querySelector('.plane-orbit')
+    const sky = form?.closest('[data-form-sky]')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!orbit || !sky || reduced || !('animate' in Element.prototype)) return null
+    return { sky, from: orbit.getBoundingClientRect(), icon: orbit.innerHTML }
+  }
+
+  // All fields valid: the plane flies off behind the form while the message sends.
+  const launch = async (data) => {
+    setNotice(0)
+    const setup = data.website ? null : flightSetup()
+    if (setup) {
+      setFlying(true)
+      flightRef.current = flyAway(setup).finally(() => setFlying(false))
+    } else {
+      flightRef.current = Promise.resolve()
+    }
+    await onSubmit(data)
+  }
+
+  // Something is missing: the plane crashes into the first empty field.
+  const onInvalid = (errs) => {
+    const first = ['user_name', 'user_email', 'message'].find((n) => errs[n])
+    const target = first && document.getElementById(first)
+    const setup = flightSetup()
+    if (!setup || !target || flying) {
+      setNotice((n) => n + 1)
+      return
+    }
+    setFlying(true)
+    crash({ ...setup, target, onImpact: () => setNotice((n) => n + 1) }).finally(() => setFlying(false))
   }
 
   if (status === 'sent') {
@@ -139,7 +183,7 @@ ${data.user_name} · ${data.user_email}`
   const aria = (name) => ({ 'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? `${name}-error` : undefined })
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+    <form ref={formRef} onSubmit={handleSubmit(launch, onInvalid)} noValidate className="space-y-6">
       {status === 'error' && (
         <p role="alert" className="rounded-lg border border-[#e5484d]/40 bg-[#e5484d]/10 px-4 py-3 text-[15px] text-fg">
           The message didn’t go through. Try again, or email {personalInfo.email} directly.
@@ -189,9 +233,16 @@ ${data.user_name} · ${data.user_email}`
         <input id="website" tabIndex={-1} autoComplete="off" {...register('website')} />
       </div>
 
-      <Spark variant="submit" className="flex w-full sm:inline-flex sm:w-auto">
-        <SendButton sending={status === 'sending'} />
-      </Spark>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Spark variant="submit" className="flex w-full sm:inline-flex sm:w-auto">
+          <SendButton sending={status === 'sending'} busy={flying} />
+        </Spark>
+        {notice > 0 && (
+          <p key={notice} role="alert" className="notice-shake text-[15px] font-medium text-[#f0898c]">
+            Please complete the form
+          </p>
+        )}
+      </div>
     </form>
   )
 }
@@ -208,7 +259,7 @@ const lapPath = (w, h) => {
 }
 
 // Send button with a paper plane flying laps around it; laps speed up while sending.
-const SendButton = ({ sending }) => {
+const SendButton = ({ sending, busy }) => {
   const ref = useRef(null)
   const [path, setPath] = useState('')
 
@@ -224,11 +275,11 @@ const SendButton = ({ sending }) => {
 
   return (
     <span className="relative flex w-full sm:inline-flex sm:w-auto">
-      <button ref={ref} type="submit" disabled={sending} className="btn-primary w-full sm:w-auto disabled:opacity-60">
+      <button ref={ref} type="submit" disabled={sending || busy} className="btn-primary w-full sm:w-auto disabled:opacity-60">
         {sending ? 'Sending…' : 'Send message'}
         <Send size={16} strokeWidth={1.5} className="plane-inline" aria-hidden="true" />
       </button>
-      {path && (
+      {path && !busy && (
         <span
           className="plane-orbit"
           aria-hidden="true"

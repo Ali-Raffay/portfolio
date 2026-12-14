@@ -385,7 +385,7 @@ export const stackGroups = [
       { name: 'Webhooks', used: ['team-abi'] },
       { name: 'Google Tag Manager', used: ['sunshine'] },
       { name: 'Attribution reporting', used: ['sunshine'] },
-      { name: 'Claude API', used: ['earlier'] },
+      { name: 'Custom API', used: ['earlier'] },
       { name: 'GA4', used: ['earlier'] },
     ],
   },
