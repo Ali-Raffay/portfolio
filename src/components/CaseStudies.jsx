@@ -24,7 +24,7 @@ const CaseCard = ({ study, onOpen }) => (
 
     <span className="mt-auto flex items-center gap-2 pt-8 text-[15px] font-medium text-fg transition-colors duration-150 group-hover:text-accent">
       Read the case study
-      <ArrowRight size={16} strokeWidth={1.5} />
+      <ArrowRight size={16} strokeWidth={1.5} className="transition-transform duration-200 group-hover:translate-x-1" />
     </span>
   </button>
 )

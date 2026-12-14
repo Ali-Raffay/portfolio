@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import emailjs from '@emailjs/browser'
 import { Check, Send } from 'lucide-react'
@@ -190,11 +190,53 @@ ${data.user_name} · ${data.user_email}`
       </div>
 
       <Spark variant="submit" className="flex w-full sm:inline-flex sm:w-auto">
-        <button type="submit" disabled={status === 'sending'} className="btn-primary w-full sm:w-auto disabled:opacity-60">
-          {status === 'sending' ? 'Sending…' : 'Send message'}
-          {status !== 'sending' && <Send size={16} strokeWidth={1.5} />}
-        </button>
+        <SendButton sending={status === 'sending'} />
       </Spark>
     </form>
+  )
+}
+
+// Rounded-rectangle lap around the button, PAD px outside its edge, run clockwise from the top left.
+const PAD = 10
+const lapPath = (w, h) => {
+  const r = 8 + PAD
+  const x0 = -PAD
+  const y0 = -PAD
+  const x1 = w + PAD
+  const y1 = h + PAD
+  return `M ${x0 + r} ${y0} H ${x1 - r} A ${r} ${r} 0 0 1 ${x1} ${y0 + r} V ${y1 - r} A ${r} ${r} 0 0 1 ${x1 - r} ${y1} H ${x0 + r} A ${r} ${r} 0 0 1 ${x0} ${y1 - r} V ${y0 + r} A ${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`
+}
+
+// Send button with a paper plane flying laps around it; laps speed up while sending.
+const SendButton = ({ sending }) => {
+  const ref = useRef(null)
+  const [path, setPath] = useState('')
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const update = () => setPath(lapPath(el.offsetWidth, el.offsetHeight))
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  return (
+    <span className="relative flex w-full sm:inline-flex sm:w-auto">
+      <button ref={ref} type="submit" disabled={sending} className="btn-primary w-full sm:w-auto disabled:opacity-60">
+        {sending ? 'Sending…' : 'Send message'}
+        <Send size={16} strokeWidth={1.5} className="plane-inline" aria-hidden="true" />
+      </button>
+      {path && (
+        <span
+          className="plane-orbit"
+          aria-hidden="true"
+          style={{ offsetPath: `path('${path}')`, '--lap': sending ? '1.2s' : '5s' }}
+        >
+          <Send size={16} strokeWidth={1.75} />
+        </span>
+      )}
+    </span>
   )
 }

@@ -85,7 +85,7 @@ export const ProjectModal = ({ project, onClose }) => {
             <Spark variant="live" className="mt-8 inline-flex">
               <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn-secondary">
                 Visit live site
-                <ArrowUpRight size={16} strokeWidth={1.5} />
+                <ArrowUpRight size={16} strokeWidth={1.5} className="btn-arrow-diag" />
               </a>
             </Spark>
           )}

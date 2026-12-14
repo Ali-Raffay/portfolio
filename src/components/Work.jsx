@@ -20,13 +20,13 @@ const FunnelRow = ({ project, onOpen }) => (
         <Spark variant="build">
           <button type="button" onClick={() => onOpen(project)} className="btn-secondary">
             Read the build
-            <ArrowRight size={16} strokeWidth={1.5} />
+            <ArrowRight size={16} strokeWidth={1.5} className="btn-arrow" />
           </button>
         </Spark>
         <Spark variant="live">
           <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn px-3 text-fg-2 hover:text-fg">
             Live site
-            <ArrowUpRight size={16} strokeWidth={1.5} />
+            <ArrowUpRight size={16} strokeWidth={1.5} className="btn-arrow-diag" />
           </a>
         </Spark>
       </div>
@@ -42,10 +42,10 @@ const SystemRow = ({ project, onOpen }) => (
       <button
         type="button"
         onClick={() => onOpen(project)}
-        className="mt-4 inline-flex items-center gap-2 text-[15px] font-medium text-fg transition-colors duration-150 hover:text-accent"
+        className="group mt-4 inline-flex items-center gap-2 text-[15px] font-medium text-fg transition-colors duration-150 hover:text-accent"
       >
         Read the build
-        <ArrowRight size={16} strokeWidth={1.5} />
+        <ArrowRight size={16} strokeWidth={1.5} className="transition-transform duration-200 group-hover:translate-x-1" />
       </button>
     </div>
     <ol className="col-span-12 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:col-span-7 lg:pt-1">

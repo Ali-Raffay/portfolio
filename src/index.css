@@ -75,14 +75,88 @@
     top: 16px;
   }
 
+  /* Every CTA lifts on hover and presses down on click */
   .btn {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-medium transition-colors duration-150;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-medium;
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      color 150ms,
+      box-shadow 200ms,
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+    transition-duration: 80ms;
+  }
+
+  /* Primary: warm glow plus a light sweep across the face on hover */
   .btn-primary {
-    @apply btn bg-accent text-ink-950 hover:bg-[#ff9d45];
+    @apply btn relative overflow-hidden bg-accent text-ink-950 hover:bg-[#ff9d45];
   }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 8px 24px -6px rgba(255, 138, 31, 0.55);
+  }
+  .btn-primary:hover:not(:disabled)::after {
+    transform: translateX(120%);
+    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Secondary: glass that brightens, with a faint orange rim */
   .btn-secondary {
     @apply btn border border-white/15 bg-white/[0.04] text-fg backdrop-blur-md hover:border-white/30 hover:bg-white/[0.08];
+  }
+  .btn-secondary:hover {
+    box-shadow:
+      0 0 0 1px rgba(255, 138, 31, 0.25),
+      0 8px 24px -10px rgba(255, 138, 31, 0.35);
+  }
+
+  /* Arrow icons inside buttons nudge in the direction they point */
+  .btn-arrow,
+  .btn-arrow-diag {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+  .btn:hover .btn-arrow-diag {
+    transform: translate(2px, -2px);
+  }
+
+  /* Paper plane that flies laps around the Send button.
+     The lap path is set inline from the button's size (see ContactForm). */
+  .plane-orbit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    pointer-events: none;
+    color: #ff8a1f;
+    offset-anchor: center;
+    offset-rotate: auto 45deg;
+    animation: plane-lap var(--lap, 5s) linear infinite;
+    filter: drop-shadow(0 0 6px rgba(255, 138, 31, 0.6));
+  }
+  /* The in-button plane only shows when the flying one is switched off */
+  .plane-inline {
+    display: none;
+  }
+  @keyframes plane-lap {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
   }
 
   .field {
@@ -136,6 +210,12 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .plane-orbit {
+    display: none;
+  }
+  .plane-inline {
+    display: inline-block;
   }
   *,
   *::before,
